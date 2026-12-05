@@ -2,27 +2,31 @@
 
 Arena catur untuk melatih langkahmu melawan **Stockfish 18**. Seluruh permainan dan engine berjalan lokal di browser, tanpa akun atau server game.
 
+[Coba chess.in](https://reyno-chess-in.vercel.app/)
+
 ## Mulai
 
+Gunakan Node.js 22.13 atau lebih baru agar perintah pengujian juga bisa dijalankan.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Buka [localhost:3001](http://localhost:3001). `npm install` otomatis menyalin Stockfish WASM single-thread ke `public/engine/`.
+Buka [localhost:3001](http://localhost:3001). `npm ci` otomatis menyalin Stockfish WASM single-thread ke `public/engine/`.
 
 ```bash
 npm run build   # verifikasi TypeScript dan build produksi
-npm test        # uji pemulihan sesi dan tinjauan partai (Node.js 22.13+)
+npm test        # uji pemulihan sesi dan tinjauan partai
 npm start       # jalankan build produksi pada port 3001
 ```
 
 ## Bermain
 
-- Kamu memegang **putih**. Klik bidak lalu tujuan, atau drag & drop. Titik menandai langkah legal.
+- Kamu memegang **putih**. Klik bidak lalu tujuan, atau seret bidak. Titik menandai langkah legal.
 - **Santai / Serius / Brutal** mengatur level Stockfish (skill 4 / 11 / 20).
 - **Intip langkah**: pilih atau tahan bidak, lalu arahkan ke tujuan legal. Panah emas memperlihatkan balasan Stockfish. Jika kamu memilih posisi yang sama, balasan itu yang dimainkan.
-- **Urungkan** mengembalikan satu giliran ke langkah putih sebelumnya, termasuk saat bot sedang berpikir.
+- **Urungkan** mengembalikan satu giliran ke langkah putih sebelumnya, termasuk saat Stockfish sedang berpikir.
 - **Balik papan** mengubah orientasi tampilan; kamu tetap bermain putih.
 - **Mode fokus** memperbesar papan dan menyembunyikan panel latihan. Di ponsel mendatar, kontrol berada di samping papan. Pilih **Keluar fokus** atau tekan Esc saat tidak ada pilihan aktif untuk kembali tanpa mengubah partai.
 - Bidak Stockfish bergeser dari kotak asalnya saat membalas. Jika pengaturan perangkat mengurangi gerakan, posisi langsung berubah tanpa animasi.
@@ -35,7 +39,7 @@ npm start       # jalankan build produksi pada port 3001
 
 Bar di kiri papan menunjukkan evaluasi dari sudut pandang putih. Nilai positif memihak putih; nilai awal belum tersedia. Saat Intip aktif, bar mengikuti posisi kandidat, lalu kembali ke evaluasi posisi permainan.
 
-Pencarian dibatasi waktu agar respons cepat: balasan biasa memakai 180 / 300 / 550 ms sesuai level, sedangkan Intip memakai 80 / 100 / 150 ms. Hasil posisi yang sama disimpan sementara. Ini adalah batas waktu pencarian engine, bukan total waktu respons; posisi sulit mungkin dianalisis lebih dangkal.
+Waktu pencarian engine bergantung pada tingkat kesulitan. Balasan biasa mendapat 180, 300, atau 550 ms. Intip langkah mendapat 80, 100, atau 150 ms. Posisi sulit bisa dianalisis lebih dangkal dalam waktu yang sama.
 
 ## Animasi 3D
 
@@ -43,7 +47,7 @@ Pencarian dibatasi waktu agar respons cepat: balasan biasa memakai 180 / 300 / 5
 
 - Partai yang berakhir karena menyerah atau kehabisan waktu bisa dilanjutkan Stockfish sampai skakmat. Langkah lanjutan diberi label **LANJUTAN STOCKFISH**, dan kartu akhir menyebut langkah asli terakhir. Pilihan **Seperti aslinya** cukup menumbangkan raja.
 - Setelah partai di arena berakhir skakmat, tombol **Putar animasi 3D** muncul di kartu status. Permainan di arena tidak hilang saat animasi ditutup.
-- Kontrol: Spasi putar/jeda, panah kiri/kanan lompat 5 detik, M suara, Esc tutup. Mode reduced motion menghilangkan kilat, guncangan, dan pecahan.
+- Tekan Spasi untuk putar atau jeda, panah kiri atau kanan untuk melompat 5 detik, M untuk suara, dan Esc untuk menutup. Mode reduced motion menghilangkan kilat, guncangan, dan pecahan.
 - Semua geometri, tekstur, dan suara dibuat prosedural di browser dengan three.js, dimuat hanya saat animasi dibuka.
 
 ## Struktur
@@ -66,3 +70,7 @@ Link Chess.com membutuhkan koneksi internet dan akses ke layanan Chess.com; jika
 ## Tampilan
 
 ![Tampilan chess.in 1](screenshots/tampilan-1.webp)
+
+## Lisensi
+
+Kode sumber proyek ini memakai [lisensi MIT](LICENSE). [Stockfish](https://github.com/official-stockfish/Stockfish), yang dipasang terpisah sebagai dependensi, berlisensi GPL-3.0.
