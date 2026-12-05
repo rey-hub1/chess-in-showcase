@@ -1,0 +1,23 @@
+# Gameplay and engine
+
+- `app/page.tsx` owns one persistent `Chess` instance in a ref. FEN state triggers rendering; never reconstruct the live game from FEN, which loses history and repetition detection.
+- White is always the human. Orientation only rotates the display.
+- `lib/arena-session.ts` saves move coordinates (including promotion), orientation, difficulty, and preview preference locally. The mount effect restores legal history before saving; if black is on move, the engine resumes after boot. Blocked storage does not block play.
+- Player strips follow board orientation. The scoresheet opens an independent PGN snapshot at the clicked ply (or at the start via Tinjau partai); reviewing it never rewinds the live game or consumes the PGN import draft.
+- The empty scoresheet links directly to the Opera Game. `ReplayDesk.tsx` shares one parsed history with cinema via `readPgn`. `lib/cinema/scoresheet.ts` derives move descriptions and moments from legal moves, with color/fullmove numbers from the recorded position (including black-to-move FENs). Manual seeking stops autoplay; closing the desk unmounts it.
+- Mode fokus is an ephemeral layout of the same board, not a second game. It retains turn/result notices, engine retry, promotion and board controls. Escape closes a dialog or clears selection before it exits focus mode.
+- Page derives legal targets, check square, captured pieces, and full notation from the live game.
+- `components/PieceGlyph.tsx` draws the shared two-color pieces. `Chessboard.tsx` handles pointer/keyboard interactions. Pointer-up passes its final square/coordinates; cancellation and Escape clear selection.
+- Only a committed engine reply supplies `arrivals` to the arena board (both king and rook when castling). CSS uses orientation-relative square offsets. Reduced motion, undo, restore, flip, and review never replay the slide.
+- Arrow keys move focus. Enter/Space selects or commits a square. Focus also drives hover preview.
+- Preview is on by default and can be toggled. A 55ms hover debounce queries a hypothetical FEN; request IDs prevent stale previews from displaying.
+- A matching preview is used as the actual reply after 80ms. Other moves use the level's move depth and time cap.
+- Game versions plus expected FEN guard bot replies. New game/undo cancels searches and delayed replies; undo returns to the previous white turn.
+- The page uses native dialogs for help, reset confirmation, and all four promotion choices.
+- PGN download sets Result at export time, including checkmate/draw; undo must not reuse an old result header.
+- `lib/engine.ts` is a singleton Web Worker with one active search and the latest pending search. Cancellation settles its caller and drains the old bestmove before starting the next query.
+- Searches combine depth and movetime limits: preview 80/100/150ms and regular replies 180/300/550ms for Santai/Serius/Brutal. Limits cover engine search, excluding boot/queue/UI overhead; difficult positions may finish at a lower depth.
+- A 96-entry FIFO cache is keyed by full FEN, skill, depth, and time cap. Only completed, noncancelled results are stored; error clears it. Cache hits cancel older queued/active work.
+- Engine failures/timeouts settle outstanding requests and terminate the worker. Coba lagi retries boot and resumes black's turn when needed.
+- `scripts/copy-engine.mjs` selects lite-single first, otherwise single, and never selects a multithread build. Generated assets are ignored.
+- `npm test` (Node 22.13+) covers session restore, repetition, underpromotion, invalid history, and blocked storage. Run `npm run build`; browser-check preview/reply equality, reload during black's turn, review without changing live history, undo/reset, flip, PGN, promotion, and desktop/mobile layouts.

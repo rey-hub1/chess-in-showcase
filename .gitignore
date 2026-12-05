@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+public/engine
+*.log
+.DS_Store
+!.env.example
+*.tsbuildinfo
+.env
+.env.*
+.next/
+dist/
+node_modules/
